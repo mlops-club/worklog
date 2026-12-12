@@ -1,0 +1,368 @@
+<title>Worklog Intent Slice</title>
+<meta name="claude:search" content="A one-page reference for a minimal work journal slice. It defines a small domain language, draws an entity diagram with verbs and a nested JSON record, defines each piece of intent metadata with a description, example, collection formula and raw log snippet, shows a one-line YAML settings file, example tables and stub pseudocode for each module. Code is syntax highlighted and IDs are colour coded by the system they come from.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, reference sheet
+   IDEA a newspaper graphics-desk data table
+   PICTURE the glossary and the entity diagram
+   COLOUR white ground, near-black ink; orange = Claude Code ids, teal = worklog ids
+   TYPE Libre Franklin 800 + Libre Franklin, JetBrains Mono for code
+   LAYOUT title and legend, then stacked sections, one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121416);--ink:light-dark(#1a1817,#ecebe8);--mute:light-dark(#6a6764,#9a9792);--rule:light-dark(#e4e1dd,#2c2f33);--head:light-dark(#f6f4f1,#1b1e21);--wl:light-dark(#0d7680,#4fc3cc);--wlbg:light-dark(#e3f3f4,#11353a);--cc:light-dark(#b4480d,#f0965a);--ccbg:light-dark(#fbeadf,#3a2416);--code:light-dark(#f6f4f1,#1b1e21);--str:light-dark(#1a7f37,#7ee787);--num:light-dark(#0550ae,#79c0ff);--kw:light-dark(#8250df,#d2a8ff);--fn:light-dark(#0550ae,#79c0ff)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{max-width:1320px;margin:0 auto;padding-block:clamp(24px,4vw,48px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+h1{font-weight:800;font-size:clamp(32px,5vw,46px);line-height:1.05;letter-spacing:-.02em;margin:0 0 14px}
+h2{font-weight:800;font-size:22px;letter-spacing:-.01em;margin:0 0 14px;padding-top:14px;border-top:2px solid var(--ink)}
+h3{font-size:15px;font-weight:600;margin:0 0 6px}
+section{margin-top:36px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 22px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.sw{width:14px;height:14px;border-radius:3px;display:inline-block}
+.cc,.wl{font-family:"JetBrains Mono",ui-monospace,monospace;border-radius:3px;padding:0 3px;font-weight:600}
+.cc{color:var(--cc)!important;background:var(--ccbg)}
+.wl{color:var(--wl)!important;background:var(--wlbg)}
+.src{font-size:13px;font-weight:600;border-radius:3px;padding:1px 6px;white-space:nowrap}
+.src.c1{color:var(--cc);background:var(--ccbg)}
+.src.c2{color:var(--wl);background:var(--wlbg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;background:var(--head);padding:10px 12px;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:12px;border-bottom:1px solid var(--rule);vertical-align:top}
+.term td:first-child{font-weight:800;white-space:nowrap}
+.term tr.kind td{background:var(--head);font-size:13px;font-weight:600;color:var(--mute);padding:6px 12px}
+.meta td:first-child{font-family:"JetBrains Mono",ui-monospace,monospace;font-weight:600;white-space:nowrap}
+.meta td:nth-child(5){width:30%}
+.ex{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:14px}
+.how small{display:block;color:var(--mute);font-size:13px;margin-top:4px}
+.raw{font:13px/1.45 "JetBrains Mono",ui-monospace,monospace!important;padding:8px 10px!important;white-space:pre-wrap;overflow-wrap:anywhere;border-radius:4px!important}
+.raw .cc,.raw .wl{padding:0 2px}
+.raw-cap{display:block;color:var(--mute);font:12.5px/1.3 "Libre Franklin",sans-serif;margin-bottom:4px}
+.derived td:first-child{color:var(--mute)}
+pre{background:var(--code);border:1px solid var(--rule);border-radius:6px;padding:16px 18px;margin:0;font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;color:var(--ink)}
+.hljs-attr,.hljs-attribute{color:var(--ink);font-weight:600}
+.hljs-string{color:var(--str)}
+.hljs-number,.hljs-literal{color:var(--num)}
+.hljs-keyword,.hljs-built_in{color:var(--kw)}
+.hljs-title,.hljs-title.function_{color:var(--fn)}
+.hljs-comment{color:var(--mute);font-style:italic}
+.hljs-subst,.hljs-params{color:var(--ink)}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.c{color:var(--mute)}
+.tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:24px;align-items:start}
+.tabs h3,.mods h3{font-family:"JetBrains Mono",ui-monospace,monospace}
+.tabs table{font-size:14px}
+.tabs td,.tabs th{padding:8px 10px}
+.tabs td{white-space:nowrap}
+tr.cur td{box-shadow:inset 0 -2px 0 var(--ink)}
+.q{font:14px/1.5 "JetBrains Mono",ui-monospace,monospace;color:var(--mute);margin:0 0 8px}
+.mods{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:24px}
+.mods p{margin:0 0 8px;font-size:15px;color:var(--mute)}
+.note{color:var(--mute);font-size:13px;margin-top:10px}
+.erds{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,480px),1fr));gap:24px;align-items:start}
+pre.mermaid{background:none;border:1px solid var(--rule);text-align:center;overflow-x:auto}
+math{font-size:1.08em}
+.gwt-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:28px;align-items:start}
+.gwt{font-size:13.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere}
+.gwt .g{color:var(--kw);font-weight:600}
+.gwt .s{color:var(--str)}
+.gwt .n{color:var(--num)}
+.step{margin:16px 0 6px;font-size:15px}
+.step:first-of-type{margin-top:0}
+.step b{color:var(--kw)}
+.term-win{border-radius:8px;overflow:hidden;border:1px solid #2c2f33;background:#16181b;color:#e6e6e6}
+.term-bar{display:flex;align-items:center;gap:6px;padding:8px 10px;background:#24272b;font:12.5px "JetBrains Mono",monospace;color:#9a9792}
+.term-bar i{width:11px;height:11px;border-radius:50%;background:#55585c;display:inline-block}
+.term-bar span{margin-left:8px}
+.term-body{padding:14px 16px;font:13.5px/1.55 "JetBrains Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.tp{color:#9a9792}
+.ta{color:#e6e6e6}
+.td{color:#f0965a;font-weight:600}
+table.mini{font-size:13.5px;margin-bottom:12px}
+table.mini caption{text-align:left;font:600 13.5px "JetBrains Mono",monospace;padding:4px 0}
+table.mini td,table.mini th{padding:6px 8px;white-space:nowrap}
+tr.old td{color:var(--mute)}
+tr.new td{background:color-mix(in srgb,var(--str) 12%,transparent)}
+@media(max-width:700px){table{font-size:13px}th,td{padding:8px 6px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:10px;border:0;padding:4px 0;white-space:normal;width:auto!important}.stack td::before{content:attr(data-l);color:var(--mute);font-family:"Libre Franklin",sans-serif;font-weight:400}}
+</style>
+
+<div class="band">
+<h1>Worklog intent slice</h1>
+<div class="legend">
+<span><i class="sw" style="background:var(--cc)"></i>Native to Claude Code (session log, hook input)</span>
+<span><i class="sw" style="background:var(--wl)"></i>Native to worklog (ours)</span>
+</div>
+
+<section>
+<h2>Language</h2>
+<div class="scroll">
+<table class="term stack">
+<thead><tr><th>Term</th><th>Meaning</th><th>Native to</th><th>Native name</th><th>Example</th></tr></thead>
+<tbody>
+<tr class="kind"><td colspan="5">Entities</td></tr>
+<tr><td data-l="Term">Session</td><td data-l="Meaning">One Claude Code conversation, saved as one log file.</td><td data-l="Native to"><span class="src c1">Claude Code</span></td><td data-l="Name" class="mono">sessionId</td><td data-l="Example"><span class="cc">04f016c5</span></td></tr>
+<tr><td data-l="Term">Prompt</td><td data-l="Meaning">One thing the user sends. Every tool result that follows shares its ID until the next prompt.</td><td data-l="Native to"><span class="src c1">Claude Code</span></td><td data-l="Name" class="mono">promptId</td><td data-l="Example"><span class="cc">265cb84f</span> "Fix the voice freeze"</td></tr>
+<tr><td data-l="Term">Assistant message</td><td data-l="Meaning">One reply chunk from Claude or a subagent. Carries the token count.</td><td data-l="Native to"><span class="src c1">Claude Code</span></td><td data-l="Name" class="mono">type: "assistant"</td><td data-l="Example">217 output tokens</td></tr>
+<tr><td data-l="Term">Intent</td><td data-l="Meaning">A goal the user is pursuing. Usually spans many prompts.</td><td data-l="Native to"><span class="src c2">worklog</span></td><td data-l="Name" class="mono">wl-NN</td><td data-l="Example"><span class="wl">wl-41</span> "Fix the voice mode freeze"</td></tr>
+<tr class="kind"><td colspan="5">Values and rules</td></tr>
+<tr><td data-l="Term">Event</td><td data-l="Meaning">One line added to worklog.jsonl. Lines are never edited. Two kinds: <span class="mono">intent_opened</span> and <span class="mono">prompt_filed</span>.</td><td data-l="Native to"><span class="src c2">worklog</span></td><td data-l="Name" class="mono">event</td><td data-l="Example" class="mono">{"event":"prompt_filed", …}</td></tr>
+<tr><td data-l="Term">Requester</td><td data-l="Meaning">The person who asked for an intent. A name on the intent, not an entity.</td><td data-l="Native to"><span class="src c2">worklog</span></td><td data-l="Name" class="mono">requester</td><td data-l="Example">Seth</td></tr>
+<tr><td data-l="Term">Intent declaration</td><td data-l="Meaning">The lines Claude writes at the end of a reply that opens an intent.</td><td data-l="Native to"><span class="src c2">worklog</span></td><td data-l="Name" class="mono">Intent: / Why: / Requester:</td><td data-l="Example" class="mono">Intent: Fix the voice mode freeze</td></tr>
+<tr><td data-l="Term">Current intent</td><td data-l="Meaning">The intent of a session's latest prompt.</td><td data-l="Native to"><span class="src c2">worklog</span></td><td data-l="Name">derived</td><td data-l="Example"><span class="cc">04f016c5</span> → <span class="wl">wl-42</span></td></tr>
+<tr><td data-l="Term">Tokens</td><td data-l="Meaning">The output tokens of every assistant message answering an intent's prompts.</td><td data-l="Native to"><span class="src c1">Claude Code</span></td><td data-l="Name" class="mono">usage.output_tokens</td><td data-l="Example">315,000</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Entities</h2>
+<div class="erds">
+<div>
+<h3>The domain</h3>
+<pre class="mermaid">
+erDiagram
+  SESSION ||--|{ PROMPT : "contains"
+  PROMPT }|--|| INTENT : "advances"
+  PROMPT |o--o| INTENT : "opens"
+  ASSISTANT_MESSAGE }|--|| PROMPT : "answers"
+</pre>
+</div>
+<div>
+<h3>One intent, as the report builds it</h3>
+<pre><code class="language-json">{
+  "intent": {
+    "id": "wl-42",
+    "intent": "Define worklog slice",
+    "why": "Check the idea works end to end",
+    "requester": "Eric",
+    "requester_source": "assumed",
+    "start": "2026-12-12 00:26:21 MST",
+    "end": null,
+    "prompts": [
+      {
+        "prompt_id": "b44d3f10",
+        "session_id": "04f016c5",
+        "sent_at": "2026-12-12 00:26:21 MST",
+        "assistant_messages": [
+          { "uuid": "b1f0…", "output_tokens": 217 }
+        ]
+      }
+    ]
+  }
+}</code></pre>
+</div>
+</div>
+<p class="note">worklog only appends events to worklog.jsonl. The nested record is built from those events when read, never stored. Sessions and assistant messages stay in Claude Code's JSONL, read in place. Subagent replies are assistant messages answering the same prompt.</p>
+</section>
+
+<section>
+<h2>First behavior: a declaration opens an intent</h2>
+<div class="gwt-grid">
+<div>
+<h3>As text</h3>
+<pre class="gwt"><span class="g">Given</span> the last <span class="s">"intent_opened"</span> line in worklog.jsonl has id <span class="s">"wl-7"</span>
+  <span class="g">And</span> settings.yaml contains <span class="s">"default_requester: Eric"</span>
+  <span class="g">And</span> in session <span class="s">"04f016c5"</span> at <span class="s">"2026-12-12 00:26:21 MST"</span>
+      the user sends prompt <span class="s">"b44d3f10"</span>:
+      <span class="s">"voice mode keeps hanging after I say over, find out why"</span>
+  <span class="g">And</span> Claude's reply ends with:
+      <span class="s">"Intent: Fix the voice mode freeze"</span>
+      <span class="s">"Why: VoiceMode hung after \"over\""</span>
+<span class="g">When</span> Claude Code runs <span class="s">"worklog stop"</span> with stdin
+      <span class="s">{"hook_event_name":"Stop","session_id":"04f016c5-…",</span>
+      <span class="s"> "transcript_path":"~/.claude/projects/…/04f016c5-….jsonl"}</span>
+<span class="g">Then</span> worklog.jsonl ends with exactly these two new lines:
+      <span class="s">{"event":"intent_opened","id":"wl-8",</span>
+      <span class="s"> "intent":"Fix the voice mode freeze",</span>
+      <span class="s"> "why":"VoiceMode hung after \"over\"",</span>
+      <span class="s"> "requester":"Eric","requester_source":"assumed",</span>
+      <span class="s"> "session_id":"04f016c5","prompt_id":"b44d3f10",</span>
+      <span class="s"> "at":"2026-12-12 00:26:21 MST"}</span>
+      <span class="s">{"event":"prompt_filed","prompt_id":"b44d3f10",</span>
+      <span class="s"> "session_id":"04f016c5","intent_id":"wl-8",</span>
+      <span class="s"> "at":"2026-12-12 00:26:21 MST"}</span>
+  <span class="g">And</span> no earlier line in worklog.jsonl has changed</pre>
+</div>
+<div>
+<h3>As pictures</h3>
+<p class="step"><b>Given</b> this Claude Code session</p>
+<div class="term-win">
+<div class="term-bar"><i></i><i></i><i></i><span>claude  ~/my-claude-setup</span></div>
+<div class="term-body"><span class="tp">&gt;</span> voice mode keeps hanging after I say over, find out why
+
+<span class="ta">⏺</span> The over-helper log shows the mic close call never returned.
+  PortAudio's abort can deadlock on this version. I'll add a
+  watchdog and a test that reproduces the hang.
+
+  <span class="td">Intent: Fix the voice mode freeze</span>
+  <span class="td">Why: VoiceMode hung after "over"</span></div>
+</div>
+<p class="step"><b>When</b> the reply finishes, Claude Code runs the Stop hook</p>
+<pre class="raw"><code class="language-json">$ worklog stop  &lt;  {"hook_event_name":"Stop","session_id":"04f016c5-…","transcript_path":"…/04f016c5-….jsonl"}</code></pre>
+<p class="step"><b>Then</b> two new lines at the end of worklog.jsonl</p>
+<pre class="raw"><code class="language-json">{"event":"intent_opened","id":"wl-7", …}
+{"event":"prompt_filed", …}
+…
+{"event":"intent_opened","id":"wl-8","intent":"Fix the voice mode freeze","why":"VoiceMode hung after \"over\"","requester":"Eric","requester_source":"assumed","session_id":"04f016c5","prompt_id":"b44d3f10","at":"2026-12-12 00:26:21 MST"}
+{"event":"prompt_filed","prompt_id":"b44d3f10","session_id":"04f016c5","intent_id":"wl-8","at":"2026-12-12 00:26:21 MST"}</code></pre>
+<p class="note">Lines are only ever added, never edited, so parallel sessions can't overwrite each other. Minting the next id takes a short file lock so two sessions never both get wl-8.</p>
+</div>
+</div>
+</section>
+
+<section>
+<h2>Metadata</h2>
+<div class="scroll">
+<table class="meta stack">
+<thead><tr><th>Field</th><th>Description</th><th>Example</th><th>How it's collected</th><th>Raw data</th></tr></thead>
+<tbody>
+<tr><td data-l="Field">id</td><td data-l="What">worklog's number for the intent.</td><td data-l="Example" class="ex"><span class="wl">wl-42</span></td><td data-l="How" class="how">$\text{id} = \text{wl-}(\text{highest number so far} + 1)$<small>Minted under a short file lock when the Stop hook finds an intent declaration, so two sessions never get the same number.</small></td><td data-l="Raw"></td></tr>
+<tr><td data-l="Field">intent</td><td data-l="What">The goal, in a few words.</td><td data-l="Example" class="ex">Fix the voice mode freeze</td><td data-l="How" class="how">The <code>Intent:</code> line of the declaration<small>Written by Claude at the end of the reply that opens the intent. Read by the Stop hook.</small></td><td data-l="Raw"><span class="raw-cap">Assistant line in the session JSONL</span><pre class="raw"><code class="language-json">{"type":"assistant",
+ "message":{"content":[{"type":"text",
+  "text":"…\nIntent: Fix the voice mode freeze\nWhy: VoiceMode hung after \"over\"\nRequester: Eric"}]}}</code></pre></td></tr>
+<tr><td data-l="Field">why</td><td data-l="What">The reason for the intent.</td><td data-l="Example" class="ex">VoiceMode hung after "over"</td><td data-l="How" class="how">The <code>Why:</code> line of the declaration<small><code>unknown</code> if Claude can't tell.</small></td><td data-l="Raw"></td></tr>
+<tr><td data-l="Field">requester</td><td data-l="What">The person who asked for the work.</td><td data-l="Example" class="ex">Seth</td><td data-l="How" class="how">$\text{requester} = \begin{cases} \text{name on the Requester: line} & \text{if there is one} \\ \texttt{default\_requester} & \text{otherwise} \end{cases}$</td><td data-l="Raw"></td></tr>
+<tr><td data-l="Field">requester_source</td><td data-l="What">Whether the requester was stated or assumed.</td><td data-l="Example" class="ex">stated</td><td data-l="How" class="how">$\text{requester\_source} = \begin{cases} \text{stated} & \text{if there is a Requester: line} \\ \text{assumed} & \text{otherwise} \end{cases}$</td><td data-l="Raw"></td></tr>
+<tr><td data-l="Field">start</td><td data-l="What">When the intent opened.</td><td data-l="Example" class="ex">2026-12-11 23:41:07 MST</td><td data-l="How" class="how">$\text{start}(\text{intent}) = \text{sent time of the prompt that opened it}$</td><td data-l="Raw"><span class="raw-cap">User line in the session JSONL</span><pre class="raw"><code class="language-json">{"type":"user",
+ "timestamp":"2026-12-12T06:41:07.165Z",
+ "promptId":"265cb84f-234c-…",
+ "sessionId":"04f016c5-becb-…"}</code></pre></td></tr>
+<tr class="derived"><td data-l="Field">end</td><td data-l="What">When the intent stopped being current.</td><td data-l="Example" class="ex">2026-12-12 00:26:21 MST</td><td data-l="How" class="how">$\text{end}(\text{intent}) = \text{start}(\text{next intent in the same session})$<small>Derived when read, never written, since lines are never edited. Empty while the intent is current.</small></td><td data-l="Raw"></td></tr>
+<tr><td data-l="Field">prompts</td><td data-l="What">The prompts that advanced the intent.</td><td data-l="Example" class="ex"><span class="cc">265cb84f</span>, <span class="cc">7c1e09a2</span></td><td data-l="How" class="how">$\text{prompts}(\text{intent}) = \text{every prompt filed while the intent was current}$<small>After each prompt, the Stop hook appends a <code>prompt_filed</code> event for the session's current intent.</small></td><td data-l="Raw"><span class="raw-cap">What Claude Code sends the Stop hook on stdin</span><pre class="raw"><code class="language-json">{"hook_event_name":"Stop",
+ "session_id":"04f016c5-becb-…",
+ "transcript_path":"~/.claude/projects/…/04f016c5-becb-….jsonl"}</code></pre></td></tr>
+<tr class="derived"><td data-l="Field">tokens</td><td data-l="What">What the intent cost. Computed at report time, not stored.</td><td data-l="Example" class="ex">315,000</td><td data-l="How" class="how">$\text{tokens}(\text{intent}) = \displaystyle\sum_{\substack{\text{assistant messages answering} \\ \text{a prompt of the intent}}} \text{output\_tokens}$<small>Assistant lines have no prompt ID. Follow <code>parentUuid</code> back to the user line, which has one. Subagent logs carry the parent's prompt ID, so subagents count.</small></td><td data-l="Raw"><span class="raw-cap">Assistant line, linked to its user line</span><pre class="raw"><code class="language-json">{"type":"assistant",
+ "uuid":"b1f0…",
+ "parentUuid":"9a04990f…",
+ "message":{"usage":{"output_tokens":217}}}</code></pre></td></tr>
+</tbody>
+</table>
+</div>
+</section>
+
+<section>
+<h2>Settings</h2>
+<pre><code class="language-yaml">default_requester: Eric</code></pre>
+</section>
+
+<section>
+<h2>Current intent</h2>
+<div class="tabs">
+<div>
+<h3>worklog.jsonl</h3>
+<pre class="raw"><code class="language-json">{"event":"intent_opened","id":"wl-41","intent":"Fix voice freeze","requester":"Eric","requester_source":"assumed","session_id":"04f016c5","prompt_id":"265cb84f","at":"2026-12-11 23:41:07 MST"}
+{"event":"prompt_filed","prompt_id":"265cb84f","session_id":"04f016c5","intent_id":"wl-41","at":"2026-12-11 23:41:07 MST"}
+{"event":"prompt_filed","prompt_id":"7c1e09a2","session_id":"04f016c5","intent_id":"wl-41","at":"2026-12-12 00:04:03 MST"}
+{"event":"intent_opened","id":"wl-42","intent":"Define worklog slice","requester":"Eric","requester_source":"assumed","session_id":"04f016c5","prompt_id":"b44d3f10","at":"2026-12-12 00:26:21 MST"}
+{"event":"prompt_filed","prompt_id":"b44d3f10","session_id":"04f016c5","intent_id":"wl-42","at":"2026-12-12 00:26:21 MST"}
+{"event":"intent_opened","id":"wl-43","intent":"Credit value numbers","requester":"Seth","requester_source":"stated","session_id":"e6ac62fd","prompt_id":"3d91c0aa","at":"2026-12-12 00:31:40 MST"}
+{"event":"prompt_filed","prompt_id":"3d91c0aa","session_id":"e6ac62fd","intent_id":"wl-43","at":"2026-12-12 00:31:40 MST"}</code></pre>
+</div>
+<div>
+<h3>current intent, derived</h3>
+<p class="q">last prompt_filed per session → its intent_id</p>
+<div class="scroll"><table>
+<thead><tr><th>session_id</th><th>current intent</th></tr></thead>
+<tbody>
+<tr><td><span class="cc">04f016c5</span></td><td><span class="wl">wl-42</span></td></tr>
+<tr><td><span class="cc">e6ac62fd</span></td><td><span class="wl">wl-43</span></td></tr>
+</tbody>
+</table></div>
+</div>
+</div>
+<p class="note">Example lines, times in MST. wl-41 ends when wl-42 opens in the same session; nothing is rewritten to record that.</p>
+</section>
+
+<section>
+<h2>Modules</h2>
+<div class="mods">
+<div>
+<h3>settings.yaml</h3>
+<p>Your defaults.</p>
+<pre><code class="language-yaml">default_requester: Eric</code></pre>
+</div>
+<div>
+<h3>hooks.json</h3>
+<p>Tells Claude Code which script to run on which event.</p>
+<pre><code class="language-json">{"hooks": {
+  "UserPromptSubmit": [{"command": "worklog remind"}],
+  "Stop":             [{"command": "worklog stop"}]
+}}</code></pre>
+</div>
+<div>
+<h3>remind  <span class="c">(UserPromptSubmit hook)</span></h3>
+<p>Reminds Claude of the current intent before it replies.</p>
+<pre><code class="language-python">def remind():
+    hook = read_json(stdin)            # session_id
+    cur = store.current_intent(hook.session_id)
+    print_json(additionalContext=
+        f"Current intent: {cur.id} {cur.intent}. "
+        "If this prompt opens a new intent, end your reply "
+        "with Intent:, Why: and (if someone asked) Requester: lines.")</code></pre>
+</div>
+<div>
+<h3>stop  <span class="c">(Stop hook)</span></h3>
+<p>Appends an event for any new intent, then one for the prompt.</p>
+<pre><code class="language-python">def stop():
+    hook = read_json(stdin)            # session_id, transcript_path
+    log = read_jsonl(hook.transcript_path)
+    prompt = last_prompt(log)          # promptId, timestamp
+    reply = last_assistant_text(log)
+    decl = parse(reply, "Intent", "Why", "Requester")
+    if decl.intent:
+        intent_id = store.open_intent({    # lock, mint next id, append, unlock
+            "intent": decl.intent, "why": decl.why or "unknown",
+            "requester": decl.requester or settings.default_requester,
+            "requester_source": "stated" if decl.requester else "assumed",
+            "session_id": hook.session_id, "prompt_id": prompt.promptId,
+            "at": prompt.timestamp})
+    else:
+        intent_id = store.current_intent(hook.session_id)
+    store.append({"event": "prompt_filed", "prompt_id": prompt.promptId,
+                  "session_id": hook.session_id, "intent_id": intent_id,
+                  "at": prompt.timestamp})</code></pre>
+</div>
+<div>
+<h3>store</h3>
+<p>worklog.jsonl, append only.</p>
+<pre><code class="language-python">def append(event: dict):              # write one line, never edit
+def open_intent(fields: dict) -> str: # under a file lock: next wl number, append intent_opened
+def current_intent(session_id) -> str:  # intent_id of the session's last prompt_filed
+def intents(day) -> list:             # built from intent_opened lines; end = next one in session
+def prompts(intent_id) -> list:       # built from prompt_filed lines</code></pre>
+</div>
+<div>
+<h3>report</h3>
+<p>Prints each intent for a day with its cost.</p>
+<pre><code class="language-python">def report(day):
+    for intent in store.intents(day):
+        ids = store.prompts(intent.id)
+        msgs = assistant_messages(session_logs + subagent_logs)
+        tokens = sum(m.output_tokens for m in msgs
+                     if prompt_id_of(m) in ids)  # via parentUuid
+        print(intent.id, intent.intent, intent.requester,
+              intent.start, intent.end, tokens)</code></pre>
+</div>
+</div>
+</section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script>
+{
+  try{renderMathInElement(document.body,{delimiters:[{left:"$",right:"$",display:false}],throwOnError:false,output:"mathml"});}catch(e){}
+  const CC=/\b(04f016c5|265cb84f|7c1e09a2|b44d3f10|9a04990f|b1f0|e6ac62fd|3d91c0aa)[^"<\s,]*/g;
+  const WL=/\bwl-\d+/g;
+  document.querySelectorAll("pre code").forEach(el=>{
+    try{window.hljs&&hljs.highlightElement(el);}catch(e){}
+    el.innerHTML=el.innerHTML.replace(CC,m=>'<span class="cc">'+m+'</span>').replace(WL,m=>'<span class="wl">'+m+'</span>');
+  });
+}
+</script>
