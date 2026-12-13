@@ -8,22 +8,26 @@ Have you felt that people are quicker to judge? Sharper elbows? Cutting comments
 
 Honestly, if your situation is like this comic, you are probably too far gone for facts and logic to be helpful. But maybe you can prevent ever getting here by telling the story of your wins earlier and often.
 
-They say you spend half your time doing work, and the other half proving that you're doing work. Worklog is my attempt to remove that documentation burden. At any moment, no matter how far into the past you press me, I hope to be able to answer:
+## Keep an automatic work log
 
-- **WHAT** I was working on
-- **WHO** it was for, and **WHO** signed off on it
-- **WHY** it was the most important thing
-- **HOW MUCH** it cost
+For every hour of every day, be able to answer **what** you worked on, **why** it was the highest priority, **who** it was for, and how much it **cost**.
 
-I imagine it'll be fairly low tech: a collection of Claude Code hooks, skills and scripts, plus connections to sources like GitHub, Slack, Zoom, my agent multiplexer and my dictation app. We'll know it's good if it gives me good stories about times I turned a tense moment into a positive one.
+Beyond being able to defend your decisions, tracking cost per intent, per PR, per issue, etc. is a central part of a software factory.
+
+![Diagram: seven kinds of tools (agent harness, dictation, agent multiplexer, issues and code, chat and email, docs, meeting notes) feed one worklog, which answers What, Why, Who and Cost. The tools I use are in bold.](sources-mn.png)
+
+> [!NOTE]
+> About your data: `worklog` helps gather a structured knowledge base of your data. It keep your data locally or, where possible, it leaves your data in place, e.g. in google drive, and accesses it over standard MCPs, CLIs, etc. 
+>
+> `worklog` pre-calculates metrics and adds correlated IDs to help tie cost to work and communications. You will use your harness to query that data, so data leaves to whatever LLM provider you use to answer questions about it.
+>
+> The data you choose to integrate comes down to: what data are you okay to travel to your machine? And what data are you okay sending to your LLM provider via your harness as you ask questions about it?
 
 ## Why worklog exists
 
 Eric is a professional engineer. People pay Eric to deliver outcomes that they want. Eric has limited time and attention, so every piece of work Eric picks up makes another piece of work wait. Eric's problems are complex: at the start, nobody knows the whole problem, including the customer. So Eric works by continuous discovery. Each step tests an assumption, and the test either confirms the assumption or breaks it. Most of a month goes to learning which architecture to build. Once Eric knows, building that architecture is the quick part.
 
 **We want** Eric to defend his decisions about what Eric worked on and to see what the work cost, **so it's important that when** a piece of work starts or changes course, **then** what the work was, why the work happened, who asked or decided, and how much the work cost are recorded from the tools Eric already uses.
-
-## Where the answers come from
 
 | Source      | What | Why | Who | How much |
 |-------------|:----:|:---:|:---:|:--------:|
@@ -37,7 +41,7 @@ Eric is a professional engineer. People pay Eric to deliver outcomes that they w
 
 ## A story to illustrate complex vs. complicated
 
-### From a linkedin post:
+### From a Linkedin post:
 
 > I recently did a company-wide observability rollout. 
 > 

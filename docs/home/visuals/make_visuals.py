@@ -83,21 +83,26 @@ def diagram():
     my = cy - mh / 2
 
     # left: tool categories, two tools per row, each card only as tall as its rows
-    gx, gw, gap, rowh, head = 48, 420, 16, 36, 54
+    gx, gw, gap, rowh, head = 48, 420, 12, 34, 50
     heights = [head + ((len(tools) + 1) // 2) * rowh + 6 for _, tools in GROUPS]
-    y = (1080 - sum(heights) - gap * (len(GROUPS) - 1)) / 2
+    col_top, col_bottom = 84, 1056
+    y = col_top + (col_bottom - col_top - sum(heights) - gap * (len(GROUPS) - 1)) / 2
     for (name, tools), gh in zip(GROUPS, heights):
         nodes.append(card(gx, y, gw, gh))
-        nodes.append(text(gx + 22, y + 34, name, 21, 700, MUTED))
+        nodes.append(text(gx + 22, y + 32, name, 21, 700, MUTED))
         for j, (tool, mine) in enumerate(tools):
             tx = gx + 22 + (j % 2) * 200
-            ty = y + 48 + (j // 2) * rowh
+            ty = y + 44 + (j // 2) * rowh
             nodes.append(tool_icon(tool, tx, ty, 26))
             nodes.append(text(tx + 36, ty + 20, tool, 20, 700 if mine else 400, INK if mine else OTHER_TOOL))
         sy = y + gh / 2
         wires.append(f'<path d="M{gx + gw},{sy} C{gx + gw + 120},{sy} {mx - 120},{cy} {mx},{cy}" '
                      f'fill="none" stroke="url(#gin)" stroke-width="3"/>')
         y += gh + gap
+
+    # column headings
+    nodes.append(text(gx + gw / 2, 56, "Data about your work", 26, 700, INK, "middle"))
+    nodes.append(text((1250 + 1800) / 2, 56, "Questions about your work", 26, 700, INK, "middle"))
 
     # right: questions and their leaves
     qx, qw, qh = 1250, 210, 70
