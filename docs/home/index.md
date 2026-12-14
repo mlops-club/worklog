@@ -23,6 +23,9 @@ Beyond being able to defend your decisions, tracking cost per intent, per PR, pe
 >
 > The data you choose to integrate comes down to: what data are you okay to travel to your machine? And what data are you okay sending to your LLM provider via your harness as you ask questions about it?
 
+> [!NOTE]
+> We are anti-surveillance. Companies are increasingly going to monitor every minute of our days. This is wrong. It has always been wrong. But it is easier now--hence this project. Companies will build surveillance into their software factories. An open-source effort like this should be *individual first*. We should know this information about ourselves and argue that our companies don't have to. Yet again, companies will push us to have cheaper, weaker machines and do all development through a browser. A benefit they will claim is: this lets us measure the cost of our work and see where our effort is going. A more decentralized alternative like worklog will defang that argument somewhat. And worklog can work alongside any software factory, whether it's cloud-first or local-first, which means it's helpful for individuals, too.
+
 ## Why worklog exists
 
 Eric is a professional engineer. People pay Eric to deliver outcomes that they want. Eric has limited time and attention, so every piece of work Eric picks up makes another piece of work wait. Eric's problems are complex: at the start, nobody knows the whole problem, including the customer. So Eric works by continuous discovery. Each step tests an assumption, and the test either confirms the assumption or breaks it. Most of a month goes to learning which architecture to build. Once Eric knows, building that architecture is the quick part.
